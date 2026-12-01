@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}再送{% endblock %}
+{% block content %}
+<h1>譲渡先にもう一度送る</h1>
+<div class="card"><p><strong>{{ t.seat.label }}</strong><br>送り先: {{ t.recipient_name|default:"" }} {{ t.recipient_email }}</p></div>
+<p>同じ QR コードのメールをもう一度お送りします。</p>
+<form method="post">{% csrf_token %}<div class="btn-row"><button class="btn primary block">再送する</button></div></form>
+<p><a href="/my/">やめる</a></p>
+{% endblock %}

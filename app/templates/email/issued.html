@@ -1,0 +1,4 @@
+{% include "email/_ticket_html.html" %}
+<p style="margin:16px 0 0">{{ order.buyer_name }} 様　お申し込みありがとうございます（注文番号 {{ order.number }}）。</p>
+<p style="margin:8px 0 0"><strong>ほかの方を招待するには</strong><br>マイチケットで席を選び、その方のメールアドレスへ「譲渡」してください。全席分の印刷用 PDF もマイチケットから出せます。<br><a href="{{ site_url }}/my/" style="color:#7d0f20">{{ site_url }}/my/</a></p>
+{% include "email/_footer_html.html" %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}メールが届かないとき{% endblock %}
+{% block content %}
+<h1>メールが届かないとき</h1>
+<p>チケットやログイン用のメールは <strong>noreply@ticket.dasubi.org</strong> からお送りします。</p>
+<h2>まずご確認ください</h2>
+<ul><li>迷惑メールのフォルダに入っていないか</li><li>メールアドレスの打ち間違いがないか</li></ul>
+<h2>携帯電話のメール（docomo・au・SoftBank など）</h2>
+<p>迷惑メール対策の設定で、パソコンからのメールを受け取らない設定になっていることがあります。受信設定で <strong>ticket.dasubi.org</strong> を「受信するドメイン」に追加してください。設定の方法は、各携帯電話会社の案内をご覧ください。</p>
+<h2>それでも届かないとき</h2>
+<p>{{ CONTACT_EMAIL }} までご連絡ください。当日は会場の受付でも、お名前と座席でお調べできます。</p>
+{% endblock %}

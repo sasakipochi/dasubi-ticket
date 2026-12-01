@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load tickets_extras %}
+{% block title %}{{ t.seat.label }}{% endblock %}
+{% block content %}
+<p><a href="/my/">← マイチケット</a></p>
+<h1>{{ t.seat.label }}</h1>
+<p>{{ t.order.performance.title }}<br>{{ t.order.performance.starts_at|jdate }} {{ t.order.performance.starts_at|jtime }} 開演（{{ t.order.performance.doors_at|jtime }} 開場）<br>{{ t.order.performance.venue }}</p>
+{% if t.status == "valid" %}
+  <div class="qr-box" aria-label="入場用 QR コード">{{ qr_svg|safe }}</div>
+  <p class="code-big">{{ t.manual_code }}</p>
+  <p class="small muted" style="text-align:center">受付用番号（QR が読めないときにお伝えください）</p>
+  {% if t.recipient_email %}<p class="msg info">この席は <strong>{{ t.recipient_name|default:t.recipient_email }}{% if t.recipient_name %} 様{% endif %}</strong> に譲渡しています。同じ QR で入場できるのは最初の1回だけです。</p>{% endif %}
+{% elif t.status == "used" %}<p class="msg success">入場済みです（{{ t.checked_in_at|date:"n/j H:i" }}）。</p>
+{% else %}<p class="msg info">このチケットは取消済みです。</p>{% endif %}
+<h2>履歴</h2>
+<table class="list"><thead><tr><th>日時</th><th>内容</th></tr></thead><tbody>
+{% for e in events %}<tr><td class="small">{{ e.created_at|date:"n/j H:i" }}</td><td>{{ e.get_kind_display }}{% if e.detail.to %}：{{ e.detail.to }}{% endif %}{% if e.detail.reissued %}（QR を作り直し）{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

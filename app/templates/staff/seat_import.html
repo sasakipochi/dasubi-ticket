@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}座席 CSV の取込み{% endblock %}
+{% block content %}
+<p><a href="/staff/">← 集計</a></p>
+<h1>座席 CSV の取込み</h1>
+<p>列: <code>seat_key,floor,section,row,number,x,y,sellable,block</code>（任意で note）。まず差分を表示し、確認してから反映します。</p>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  <input type="file" name="csv" accept=".csv,text/csv">
+  <div class="btn-row"><button class="btn">差分を表示</button></div>
+</form>
+{% if report %}
+<div class="card">
+  {% if report.errors %}<div class="error">{% for e in report.errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <p>席数 {{ report.total }}（販売対象外 {{ report.unsellable }}）　追加 {{ report.added|length }} / 変更 {{ report.changed|length }} / 削除 {{ report.removed|length }}</p>
+  <table class="list"><thead><tr><th>階・区分</th><th>席数</th></tr></thead><tbody>{% for k, n in report.by_floor %}<tr><td>{{ k.0 }}階 {{ k.1 }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody></table>
+  <table class="list"><thead><tr><th>ブロック</th><th>販売対象の席数</th></tr></thead><tbody>{% for k, n in report.by_block %}<tr><td>{{ k }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody></table>
+  {% if report.changed %}<details><summary>変更 {{ report.changed|length }} 件</summary><ul>{% for k, d in report.changed %}<li>{{ k }}: {{ d|join:", " }}</li>{% endfor %}</ul></details>{% endif %}
+  {% if report.ok and not applied %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="data" value="{{ data }}"><input type="hidden" name="apply" value="1">
+    <div class="btn-row"><button class="btn primary">この内容で反映する</button></div></form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

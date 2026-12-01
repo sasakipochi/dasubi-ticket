@@ -1,0 +1,20 @@
+# マイグレーションは別の Job で一度だけ実行する (make migrate が毎回作り直す)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  namespace: dasubi-ticket
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: localhost:5000/dasubi-ticket:dev
+          imagePullPolicy: Always
+          command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py createcachetable"]
+          envFrom:
+            - configMapRef: {name: dasubi-ticket}
+            - secretRef: {name: dasubi-ticket}

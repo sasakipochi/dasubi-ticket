@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}登録情報{% endblock %}
+{% block content %}
+<p><a href="/my/">← マイチケット</a></p>
+<h1>登録情報</h1>
+<form method="post" class="card">{% csrf_token %}
+  <label for="id_name">お名前</label>{{ form.name }}
+  <div class="btn-row"><button class="btn">お名前を変更</button></div>
+</form>
+<div class="card"><p>メールアドレス: <strong>{{ user.email }}</strong></p><p><a href="/account/email/">メールアドレスを変更する</a></p></div>
+{% if google_enabled %}
+<div class="card">
+  <h2 style="margin-top:0">Google でのログイン</h2>
+  {% if google_ident %}
+    <p>連携しています（{{ google_ident.email }}）。</p>
+    <form method="post" action="/account/google/unlink/">{% csrf_token %}<button class="btn small">連携を解除する</button></form>
+  {% else %}
+    <p>連携すると、次回から「Google でログイン」が使えます。<br><span class="small muted">安全のため、メールのリンクでログインしてから15分以内に操作してください。</span></p>
+    <form method="post" action="/login/google/">{% csrf_token %}<input type="hidden" name="intent" value="link"><button class="btn">Google アカウントを連携する</button></form>
+  {% endif %}
+</div>
+{% endif %}
+<form method="post" action="/logout/all/">{% csrf_token %}<button class="btn small">すべての端末からログアウト</button></form>
+{% endblock %}

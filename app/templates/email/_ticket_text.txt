@@ -1,0 +1,12 @@
+{% load tickets_extras %}■ 公演
+{{ perf.title }}
+{{ perf.starts_at|jdate }} {{ perf.starts_at|jtime }} 開演（{{ perf.doors_at|jtime }} 開場）
+{{ perf.venue }}
+
+■ 座席と受付用番号
+{% for t in tickets %}・{{ t.seat.label }}　受付用番号 {{ t.manual_code }}
+{% endfor %}
+■ ご入場の方法
+このメールの QR コード（添付の画像）を受付でお見せください。印刷してお持ちいただいても入場できます。
+QR コードが表示できないときは、受付で「受付用番号」をお伝えください。
+※ QR コードは1席につき1回だけ有効です。最初に受付をした方のみ入場できます。

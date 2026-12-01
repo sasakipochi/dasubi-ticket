@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}席を譲渡する{% endblock %}
+{% block content %}
+<p><a href="/my/">← マイチケット</a></p>
+<h1>席を譲渡する</h1>
+<div class="card">
+  <p>譲渡する席（{{ tickets|length }}席）</p>
+  <ul>{% for t in tickets %}<li><strong>{{ t.seat.label }}</strong>{% if t.recipient_email %} <span class="small">（いまの譲渡先: {{ t.recipient_name|default:t.recipient_email }}）</span>{% endif %}</li>{% endfor %}</ul>
+</div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {% for t in tickets %}<input type="hidden" name="ticket" value="{{ t.id }}">{% endfor %}
+  <input type="hidden" name="request_key" value="{{ request_key }}">
+  {% if phase == "confirm" %}
+    <div class="card accent">
+      <p>次の方に、QR コード付きのメールをお送りします。</p>
+      <p style="font-size:1.4rem;font-weight:800;word-break:break-all">{{ email }}</p>
+      {% if name %}<p>宛名: <strong>{{ name }} 様</strong></p>{% endif %}
+      {% if changing %}<p class="error">別の方に譲渡していた席（{{ changing|length }}席）は QR コードを作り直します。前にお送りしたメールの QR は使えなくなります。</p>{% endif %}
+    </div>
+    <input type="hidden" name="email" value="{{ email }}"><input type="hidden" name="email2" value="{{ email2 }}"><input type="hidden" name="name" value="{{ name }}">
+    <div class="btn-row">
+      <button class="btn primary block" name="step" value="do">この方に譲渡する</button>
+    </div>
+    <div class="btn-row"><button class="btn block" name="step" value="input">入力し直す</button></div>
+  {% else %}
+    <label for="email">譲渡先のメールアドレス</label>
+    <input id="email" name="email" type="email" value="{{ email }}" required autocomplete="off" inputmode="email">
+    <label for="email2">確認のため、もう一度入力してください</label>
+    <input id="email2" name="email2" type="email" value="{{ email2 }}" required autocomplete="off" inputmode="email">
+    <label for="name">宛名（任意）</label>
+    <input id="name" name="name" type="text" value="{{ name }}" maxlength="100" placeholder="例: 山田 花子">
+    <p class="help">メールの件名と本文、印刷用 PDF に「○○ 様」と入ります。</p>
+    <div class="btn-row"><button class="btn primary block" name="step" value="confirm">確認する</button></div>
+  {% endif %}
+</form>
+<p class="small muted">譲渡先の方はログインなどの操作は不要です。届いたメールを受付で見せるか、印刷してお持ちいただくだけです。</p>
+{% endblock %}

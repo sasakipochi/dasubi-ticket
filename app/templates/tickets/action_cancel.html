@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}取消{% endblock %}
+{% block content %}
+<h1>この席を取消す</h1>
+<div class="card"><p><strong>{{ t.seat.label }}</strong>{% if t.recipient_email %}<br>譲渡先: {{ t.recipient_name|default:"" }} {{ t.recipient_email }}{% endif %}</p></div>
+<p>取消すと、この席の QR コードは使えなくなり、席はほかの方が申し込めるようになります。<strong>元に戻せません。</strong></p>
+{% if t.recipient_email %}<p class="error">譲渡先の方へのお知らせは送りません。必要に応じてご連絡ください。</p>{% endif %}
+<form method="post">{% csrf_token %}<div class="btn-row"><button class="btn primary block">取消す</button></div></form>
+<p><a href="/my/">やめる</a></p>
+{% endblock %}

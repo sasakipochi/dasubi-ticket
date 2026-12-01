@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}特定商取引法に基づく表記・販売条件{% endblock %}
+{% block content %}
+<h1>特定商取引法に基づく表記・販売条件</h1>
+<p class="msg info">【公開前に主催者が内容を確定する】以下は下書きです。</p>
+<table class="list"><tbody>
+<tr><th>販売事業者</th><td>オーケストラ・ダスビダーニャ</td></tr>
+<tr><th>代表者</th><td>【主催者が記入】</td></tr>
+<tr><th>所在地・電話番号</th><td>【主催者が記入／請求があれば遅滞なく開示する旨】</td></tr>
+<tr><th>お問い合わせ</th><td>{{ CONTACT_EMAIL }}</td></tr>
+<tr><th>販売価格</th><td>全席指定 {{ perf.price }}円（税込）。ご招待は無料</td></tr>
+<tr><th>商品代金以外の必要料金</th><td>なし（通信費はお客様のご負担）</td></tr>
+<tr><th>支払方法・時期</th><td>クレジットカード。お申し込み時にお支払い</td></tr>
+<tr><th>引渡し時期</th><td>お支払い完了後、すぐにメールでチケット（QR コード）をお送りします</td></tr>
+<tr><th>取消・返金</th><td>お申し込み後の取消・返金はできません（公演が中止になった場合を除く）。ご招待の席は、マイチケットから取消できます</td></tr>
+</tbody></table>
+{% endblock %}

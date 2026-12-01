@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load static tickets_extras %}
+{% block title %}{{ perf.title }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="no">THE 33RD REGULAR CONCERT</p>
+    <h1>{{ perf.title }}</h1>
+    <p class="big-date">{{ perf.starts_at|jdate }}<br>{{ perf.starts_at|jtime }} 開演<span class="muted">（{{ perf.doors_at|jtime }} 開場）</span></p>
+    <dl class="facts">
+      <dt>会場</dt><dd>{{ perf.venue }}</dd>
+      <dt>出演</dt><dd>{{ perf.performers|linebreaksbr }}</dd>
+      <dt>曲目</dt><dd>{{ perf.program|linebreaksbr }}</dd>
+      <dt>料金</dt><dd>全席指定　{{ perf.price }}円（税込）</dd>
+    </dl>
+  </div>
+  <img class="portrait" src="{% static 'img/shostakovich.svg' %}" alt="ショスタコーヴィチの似顔絵（イラスト）">
+</section>
+
+{% if perf.notice %}<div class="card accent">{{ perf.notice|linebreaksbr }}</div>{% endif %}
+
+<h2>招待状をお持ちの方</h2>
+{% if perf.invite_state == "open" %}
+<p>招待状に書かれた「クーポン」を入力して、座席をお選びください。料金はかかりません。</p>
+<div class="btn-row"><a class="btn primary block" href="/invite/">招待状のクーポンを入力する</a></div>
+{% elif perf.invite_state == "paused" %}
+<p class="msg info">ただいま招待のお申し込みを一時停止しています。しばらくしてからお試しください。</p>
+{% else %}
+<p class="msg info">招待のお申し込みは、現在受け付けていません。</p>
+{% endif %}
+
+<h2>チケットの購入</h2>
+{% if perf.general_state == "open" %}
+<div class="btn-row"><a class="btn primary block" href="/buy/">座席を選んで購入する</a></div>
+{% else %}
+<p class="muted">一般販売の開始日は、決まり次第お知らせします。</p>
+{% endif %}
+
+<h2>お申し込み済みの方</h2>
+<p>チケット（QR コード）はメールでお送りしています。メールを受付でお見せになるか、印刷してお持ちください。</p>
+<div class="btn-row"><a class="btn block" href="/my/">マイチケットを見る</a></div>
+{% endblock %}

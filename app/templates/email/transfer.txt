@@ -1,0 +1,11 @@
+{% if recipient_name %}{{ recipient_name }} 様{% else %}ご招待の皆さま{% endif %}
+
+{{ order.buyer_name }} 様から、演奏会のチケットが届いています。
+
+{% include "email/_ticket_text.txt" %}
+ログインやお手続きは必要ありません。当日はこのメールを受付でお見せになるか、印刷してお持ちください。
+
+--
+このメールに返信すると、問合せ窓口に届きます。
+お問い合わせ: {{ contact_email }}
+オーケストラ・ダスビダーニャ チケット係

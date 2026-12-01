@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}入場の取消{% endblock %}
+{% block content %}
+<h1>入場の取消</h1>
+<div class="card"><p><strong>{{ t.seat.label }}</strong>　入場 {{ t.checked_in_at|date:"n/j H:i:s" }}（{{ t.checked_in_device }}）</p></div>
+<form method="post">{% csrf_token %}
+  <label for="reason">理由（必須・記録に残ります）</label><input id="reason" name="reason" type="text" required>
+  <div class="btn-row"><button class="btn primary">入場を取り消す</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}集計{% endblock %}
+{% block content %}
+<h1>集計　<span class="small muted">{{ perf.title }}</span></h1>
+<p><a href="/admin/">管理画面</a>　<a href="/staff/seats/map/">座席の状況</a>　<a href="/staff/seats/import/">座席 CSV の取込み</a>　<a href="/staff/checkin/">受付</a>　<a href="/staff/roster.csv">受付名簿 CSV</a>　<a href="/staff/orders.csv">注文 CSV</a></p>
+<p>招待の受付: <strong>{{ perf.get_invite_state_display }}</strong>　一般販売: <strong>{{ perf.get_general_state_display }}</strong>（<a href="/admin/tickets/performance/{{ perf.id }}/change/">変更</a>）</p>
+<table class="list"><tbody>
+<tr><th>座席（全体）</th><td>{{ seat_total }}</td></tr>
+<tr><th>有効なチケット</th><td>{{ t_valid }}（うち譲渡済み {{ t_transferred }}）</td></tr>
+<tr><th>入場済み</th><td>{{ t_used }}</td></tr>
+<tr><th>取消</th><td>{{ t_cancelled }}</td></tr>
+<tr><th>仮押さえ（支払い待ち）</th><td>{{ t_held }}</td></tr>
+<tr><th>注文（招待 / 一般）</th><td>{{ orders_invite }} / {{ orders_paid }}</td></tr>
+<tr><th>一般販売</th><td>{{ paid_tickets }}枚、入金 {{ revenue }}円（決済手数料を引く前）。支払い待ち {{ orders_pending }} 件</td></tr>
+<tr><th>要確認の注文</th><td>{% if orders_review %}<a href="/admin/tickets/order/?status__exact=review"><strong style="color:#a8192e">{{ orders_review }} 件</strong></a>{% else %}0{% endif %}</td></tr>
+<tr><th>メール 送信待ち / 不着・失敗</th><td>{{ mail_queued }} / <a href="/admin/tickets/emailoutbox/?status__exact=failed">{{ mail_failed }}</a></td></tr>
+</tbody></table>
+<h2>階別</h2>
+<table class="list"><thead><tr><th>階</th><th>販売対象</th><th>申込済み</th><th>空席</th></tr></thead><tbody>
+{% for f in by_floor %}<tr><td>{{ f.floor }}階</td><td>{{ f.total }}</td><td>{{ f.taken }}</td><td>{{ f.free }}</td></tr>{% endfor %}
+</tbody></table>
+<h2>ブロック別</h2>
+<table class="list"><thead><tr><th>ブロック</th><th>席</th><th>販売対象</th><th>申込済み</th><th>空席</th></tr></thead><tbody>
+{% for b in by_block %}<tr><td>{{ b.block }}</td><td>{{ b.n }}</td><td>{{ b.sellable }}</td><td>{{ b.taken }}</td><td>{{ b.free }}</td></tr>{% endfor %}
+</tbody></table>
+<h2>クーポン</h2>
+<table class="list"><thead><tr><th>配布先</th><th>上限</th><th>使用</th><th>残り</th><th>状態</th></tr></thead><tbody>
+{% for c in coupons %}<tr><td><a href="/admin/tickets/coupon/{{ c.id }}/change/">{{ c.name }}</a></td><td>{{ c.max_tickets }}</td><td>{{ c.used_tickets }}</td><td>{{ c.remaining }}</td><td>{% if c.active %}有効{% else %}無効{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<h2>利用者ごとの譲渡状況</h2>
+<table class="list"><thead><tr><th>利用者</th><th>取得</th><th>譲渡済み</th></tr></thead><tbody>
+{% for h in holders %}<tr><td>{{ h.buyer_name }}<br><span class="small">{{ h.user__email }}</span></td><td>{{ h.n }}</td><td>{{ h.transferred }}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

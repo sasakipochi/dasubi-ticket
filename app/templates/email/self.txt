@@ -1,0 +1,12 @@
+{{ order.buyer_name }} 様
+
+チケットの控え（{{ tickets|length }}席分）を、印刷用 PDF でお送りします。
+1ページに1席ずつ入っています。印刷して、招待する方に手渡すこともできます。
+
+{% for t in tickets %}・{{ t.seat.label }}　受付用番号 {{ t.manual_code }}{% if t.recipient_email %}　→ {{ t.recipient_name|default:t.recipient_email }} に譲渡済み{% endif %}
+{% endfor %}
+※ QR コードは1席につき1回だけ有効です。
+
+--
+お問い合わせ: {{ contact_email }}
+オーケストラ・ダスビダーニャ チケット係

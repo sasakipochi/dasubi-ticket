@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}メールをお送りしました{% endblock %}
+{% block content %}
+<h1>メールをお送りしました</h1>
+<div class="card accent">
+  {% if email %}<p><strong style="word-break:break-all">{{ email }}</strong></p>{% endif %}
+  <p>に「ログイン用リンク」のメールをお送りしました。メールを開いて、<strong>「ログインする」のリンク</strong>を押してください。</p>
+  <p class="small">リンクの有効期限は {{ minutes }} 分です。1回だけ使えます。</p>
+</div>
+<h2>メールが届かないとき</h2>
+<ul>
+  <li>迷惑メールのフォルダをご確認ください。</li>
+  <li>携帯電話のメールでは、<a href="/guide/mail-settings/">受信設定</a>が必要なことがあります。</li>
+  <li><a href="/login/">もう一度送る</a>（メールアドレスの打ち間違いもご確認ください）</li>
+</ul>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load tickets_extras %}
+{% block title %}お申し込み内容の確認{% endblock %}
+{% block content %}
+<h1>お申し込み内容の確認</h1>
+{% if auto %}<p class="msg info">おまかせで、次の席をお選びしました。よろしければ「{% if paid %}支払いへ進む{% else %}申し込む{% endif %}」を押してください。別の席がよければ「座席を選び直す」へ。</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="card">
+  <p><strong>{{ perf.title }}</strong><br>{{ perf.starts_at|jdate }} {{ perf.starts_at|jtime }} 開演<br>{{ perf.venue }}</p>
+  <table class="list">
+    <thead><tr><th>座席</th><th>料金</th></tr></thead>
+    <tbody>
+    {% for s in seats %}<tr><td><strong>{{ s.label }}</strong></td><td>{% if paid %}{{ perf.price }}円{% else %}0円（ご招待）{% endif %}</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><th>合計 {{ seats|length }}枚</th><th>{% if paid %}{{ total }}円（税込）{% else %}0円{% endif %}</th></tr></tfoot>
+  </table>
+</div>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="request_key" value="{{ request_key }}">
+  <label for="name">お名前</label>
+  <input id="name" name="name" type="text" value="{{ user.name }}" autocomplete="name" required maxlength="100">
+  <p class="help">チケットのメールと受付名簿に載ります。</p>
+  <p>チケットは <strong>{{ user.email }}</strong> にメールでお送りします。<br>
+  <span class="small muted">お申し込みの後、マイチケットから1席ずつ、ほかの方のメールアドレスへ譲ることができます。</span></p>
+  {% if paid %}
+  <div class="card accent">
+    <p><strong>ご購入後の取消・返金はできません</strong>（公演が中止になった場合を除く）。</p>
+    <p class="small">お支払いはクレジットカードのみです。次の画面（決済サービス Stripe の画面）でカード番号を入力します。<br>
+    「支払いへ進む」を押すと、座席を {{ checkout_minutes }} 分間確保します。その間にお支払いが済まないと、確保は自動で解除されます。</p>
+  </div>
+  <div class="btn-row">
+    <button class="btn primary block" type="submit">支払いへ進む（{{ seats|length }}枚・{{ total }}円）</button>
+  </div>
+  {% else %}
+  <div class="btn-row">
+    <button class="btn primary block" type="submit">申し込む（{{ seats|length }}枚・0円）</button>
+  </div>
+  {% endif %}
+</form>
+<p><a href="/seats/">座席を選び直す</a></p>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{% if change_email %}メールアドレスの確認{% else %}ログイン{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if change_email %}メールアドレスの確認{% else %}ログイン{% endif %}</h1>
+<form method="post" id="vform" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="t" id="tok">
+  <p>下のボタンを押してください。</p>
+  <div class="btn-row"><button class="btn primary block" id="vbtn">{% if change_email %}このメールアドレスに変更する{% else %}ログインする{% endif %}</button></div>
+</form>
+<p id="notoken" class="error" hidden>リンクが正しく開けませんでした。メールのリンクをもう一度押すか、<a href="/login/">ログイン</a>からやり直してください。</p>
+<noscript><p class="error">この画面には JavaScript が必要です。ブラウザの設定をご確認ください。</p></noscript>
+{% endblock %}
+{% block scripts %}
+<script>
+// リンクのトークンは URL の # 以降にあり、サーバーには送られない。ボタンを押したときだけ POST する
+(function () {
+  var m = location.hash.match(/[#&]t=([A-Za-z0-9_-]+)/);
+  history.replaceState(null, '', location.pathname);
+  if (m) document.getElementById('tok').value = m[1];
+  else { document.getElementById('vform').hidden = true; document.getElementById('notoken').hidden = false; }
+})();
+</script>
+{% endblock %}

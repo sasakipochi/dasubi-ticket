@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}スタッフ ログイン{% endblock %}
+{% block content %}
+<h1>スタッフ ログイン</h1>
+<form method="post" class="card">{% csrf_token %}
+  {% if form.errors %}<p class="error">メールアドレスかパスワードが違います。</p>{% endif %}
+  <label for="id_username">メールアドレス</label>{{ form.username }}
+  <label for="id_password">パスワード</label>{{ form.password }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="btn-row"><button class="btn primary block">ログイン</button></div>
+</form>
+<p class="small muted">管理者は <a href="/admin/">管理画面</a> から（2段階認証が必要です）。</p>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}リンクが使えません{% endblock %}
+{% block content %}
+<h1>このリンクは使えません</h1>
+{% if google %}<p class="error">Google でのログインを確認できませんでした。もう一度お試しください。</p>
+<div class="btn-row"><a class="btn primary block" href="/login/">ログインの画面へ</a></div>
+{% elif staff %}<p class="error">スタッフのアカウントは、スタッフ用の画面からログインしてください。</p>
+{% else %}
+<p class="error">有効期限が過ぎたか、すでに使われたリンクです。</p>
+<p>お手数ですが、もう一度ログイン用のメールをお送りください。</p>
+<div class="btn-row"><a class="btn primary block" href="/login/">ログイン用のメールを送る</a></div>
+{% endif %}
+{% endblock %}

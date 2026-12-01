@@ -1,0 +1,53 @@
+{% load static %}<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>{% block title %}チケット{% endblock %} | オーケストラ・ダスビダーニャ</title>
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="/">オーケストラ・ダスビダーニャ<small>チケット</small></a>
+    <nav aria-label="メニュー">
+      {% if user.is_authenticated and not user.is_staff %}<a href="/my/">マイチケット</a>{% elif not user.is_authenticated %}<a href="/login/">ログイン</a>{% endif %}
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    {% if step %}
+    <ol class="steps" aria-label="お申し込みの手順">
+      {% if flow == "paid" %}
+      <li class="{% if step == 1 %}now{% elif step > 1 %}done{% endif %}">1 座席</li>
+      <li class="{% if step == 2 %}now{% elif step > 2 %}done{% endif %}">2 ログイン</li>
+      <li class="{% if step == 3 %}now{% elif step > 3 %}done{% endif %}">3 確認</li>
+      <li class="{% if step == 4 %}now{% elif step > 4 %}done{% endif %}">4 お支払い</li>
+      <li class="{% if step == 5 %}now{% endif %}">5 完了</li>
+      {% else %}
+      <li class="{% if step == 1 %}now{% elif step > 1 %}done{% endif %}">1 招待状</li>
+      <li class="{% if step == 2 %}now{% elif step > 2 %}done{% endif %}">2 座席</li>
+      <li class="{% if step == 3 %}now{% elif step > 3 %}done{% endif %}">3 ログイン</li>
+      <li class="{% if step == 4 %}now{% elif step > 4 %}done{% endif %}">4 確認</li>
+      <li class="{% if step == 5 %}now{% endif %}">5 完了</li>
+      {% endif %}
+    </ol>
+    {% endif %}
+    {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <p><a href="/guide/help/">よくある質問</a><a href="/guide/mail-settings/">メールが届かないとき</a><a href="/guide/terms/">特定商取引法に基づく表記・販売条件</a><a href="/guide/privacy/">個人情報の取り扱い</a></p>
+    <p>お問い合わせ: <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>　主催: オーケストラ・ダスビダーニャ</p>
+    {% if user.is_authenticated %}<form method="post" action="/logout/">{% csrf_token %}<button class="linklike">ログアウト</button></form>{% endif %}
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

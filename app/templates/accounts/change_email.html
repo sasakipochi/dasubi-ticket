@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}メールアドレスの変更{% endblock %}
+{% block content %}
+<h1>メールアドレスの変更</h1>
+<p>新しいメールアドレスに確認のメールをお送りします。メールのリンクを、<strong>この端末で</strong>開いてください。</p>
+<form method="post" class="card">{% csrf_token %}
+  <label for="id_email">新しいメールアドレス</label>{{ form.email }}
+  <div class="btn-row"><button class="btn primary block">確認のメールを送る</button></div>
+</form>
+{% endblock %}

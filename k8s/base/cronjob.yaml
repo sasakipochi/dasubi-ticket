@@ -1,0 +1,25 @@
+# 送信待ちメールの再試行 (本番は Cloud Scheduler → Cloud Run Jobs)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: send-outbox
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 120
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: localhost:5000/dasubi-ticket:dev
+              imagePullPolicy: Always
+              command: ["python", "manage.py", "send_outbox"]
+              envFrom:
+                - configMapRef: {name: dasubi-ticket}
+                - secretRef: {name: dasubi-ticket}

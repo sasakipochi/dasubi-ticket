@@ -1,0 +1,5 @@
+{% load tickets_extras %}<div style="font-family:'Hiragino Sans','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.7;color:#1f1b17">
+<p>{{ order.buyer_name }} 様</p>
+<p>チケットの控え（{{ tickets|length }}席分）を、添付の印刷用 PDF でお送りします。1ページに1席ずつ入っています。</p>
+<table cellpadding="6" style="border-collapse:collapse">{% for t in tickets %}<tr style="border-bottom:1px solid #d9cdb8"><td><strong>{{ t.seat.label }}</strong></td><td>{{ t.manual_code }}</td><td>{% if t.recipient_email %}→ {{ t.recipient_name|default:t.recipient_email }}{% else %}自分用{% endif %}</td></tr>{% endfor %}</table>
+<p style="font-size:14px;color:#5e554b">お問い合わせ: {{ contact_email }}<br>オーケストラ・ダスビダーニャ チケット係</p></div>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-labelledby="t">
+  <title id="t">ショスタコーヴィチの似顔絵（コミカルなイラスト）</title>
+  <!-- 背景: 構成主義風の赤い円と斜めの帯 -->
+  <circle cx="150" cy="150" r="128" fill="#a8192e"/>
+  <path d="M10 250 L290 120 L290 150 L10 280 Z" fill="#1f1b17" opacity=".9"/>
+  <!-- 体 (小さめ) と服 -->
+  <path d="M86 340 C86 280 112 262 150 262 C188 262 214 280 214 340 Z" fill="#1f1b17"/>
+  <path d="M130 264 L150 300 L170 264 Z" fill="#f7f1e5"/>
+  <path d="M146 272 L154 272 L158 318 L150 328 L142 318 Z" fill="#a8192e"/>
+  <!-- 首 -->
+  <path d="M136 236 L164 236 L162 266 L138 266 Z" fill="#f2d7bd" stroke="#1f1b17" stroke-width="3"/>
+  <!-- 耳 -->
+  <ellipse cx="84" cy="160" rx="13" ry="20" fill="#f2d7bd" stroke="#1f1b17" stroke-width="3"/>
+  <ellipse cx="216" cy="160" rx="13" ry="20" fill="#f2d7bd" stroke="#1f1b17" stroke-width="3"/>
+  <!-- 顔 (大きな頭・細いあご) -->
+  <path d="M88 130 C88 70 212 70 212 130 C212 190 190 244 150 248 C110 244 88 190 88 130 Z" fill="#f2d7bd" stroke="#1f1b17" stroke-width="3.5"/>
+  <!-- 髪: 横分けで、ひと房が額にかかる -->
+  <path d="M84 132 C76 76 112 44 158 46 C200 48 222 76 218 128 C210 108 200 96 186 90 C170 100 146 104 120 100 C104 104 92 116 84 132 Z" fill="#1f1b17"/>
+  <path d="M122 98 C132 112 132 130 120 146 C140 132 146 112 140 96 Z" fill="#1f1b17"/>
+  <path d="M118 62 C140 52 170 52 192 64" fill="none" stroke="#4a423a" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 心配そうに上がった眉 -->
+  <path d="M106 136 C114 128 126 126 136 130" fill="none" stroke="#1f1b17" stroke-width="4" stroke-linecap="round"/>
+  <path d="M164 130 C174 126 186 128 194 136" fill="none" stroke="#1f1b17" stroke-width="4" stroke-linecap="round"/>
+  <!-- 丸い眼鏡 (太めのふち) -->
+  <circle cx="122" cy="160" r="21" fill="#ffffff" fill-opacity=".55" stroke="#1f1b17" stroke-width="5"/>
+  <circle cx="178" cy="160" r="21" fill="#ffffff" fill-opacity=".55" stroke="#1f1b17" stroke-width="5"/>
+  <path d="M143 158 C147 152 153 152 157 158" fill="none" stroke="#1f1b17" stroke-width="4"/>
+  <path d="M101 156 L88 150 M199 156 L212 150" stroke="#1f1b17" stroke-width="4" stroke-linecap="round"/>
+  <!-- 目 (小さく、寄り気味) -->
+  <circle cx="126" cy="162" r="4.2" fill="#1f1b17"/>
+  <circle cx="174" cy="162" r="4.2" fill="#1f1b17"/>
+  <path d="M110 150 C114 146 118 146 122 147 M178 147 C182 146 186 146 190 150" stroke="#1f1b17" stroke-width="1.5" fill="none" opacity=".5"/>
+  <!-- 鼻 -->
+  <path d="M150 168 C146 186 144 194 152 198 C156 199 159 197 160 194" fill="none" stroke="#1f1b17" stroke-width="3" stroke-linecap="round"/>
+  <!-- すぼめた口 -->
+  <path d="M138 216 C145 211 155 211 162 216 C155 220 145 220 138 216 Z" fill="#b0434f" stroke="#1f1b17" stroke-width="2.5"/>
+  <!-- ほお -->
+  <ellipse cx="108" cy="196" rx="9" ry="5" fill="#e89a93" opacity=".55"/>
+  <ellipse cx="192" cy="196" rx="9" ry="5" fill="#e89a93" opacity=".55"/>
+  <!-- 冷や汗 -->
+  <path d="M214 104 C220 116 224 122 220 128 C216 132 209 130 209 124 C209 118 212 112 214 104 Z" fill="#7fb6e6" stroke="#1f1b17" stroke-width="2"/>
+  <!-- 音符 -->
+  <g fill="#f7f1e5" stroke="#f7f1e5">
+    <ellipse cx="44" cy="96" rx="9" ry="6.5" transform="rotate(-20 44 96)"/>
+    <path d="M52 92 L52 56 L68 62" fill="none" stroke-width="3.5"/>
+    <ellipse cx="256" cy="72" rx="8" ry="6" transform="rotate(-20 256 72)"/>
+    <ellipse cx="276" cy="66" rx="8" ry="6" transform="rotate(-20 276 66)"/>
+    <path d="M263 69 L263 38 L283 32 L283 63" fill="none" stroke-width="3.5"/>
+    <path d="M263 44 L283 38" stroke-width="5"/>
+  </g>
+</svg>

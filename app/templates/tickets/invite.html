@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}招待状のクーポン{% endblock %}
+{% block content %}
+<h1>招待状のクーポンを入力</h1>
+<p>招待状に書かれている「クーポン」（英数字12けた）を入力してください。料金はかかりません。</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <label for="code">クーポン</label>
+  <input id="code" name="code" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: ABCD-EFGH-JKMN" required>
+  <p class="help">ハイフン（-）や空白は入れても入れなくてもかまいません。</p>
+  <div class="btn-row"><button class="btn primary block" type="submit">次へ（座席を選ぶ）</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+// 招待状のリンク (/invite/#c=XXXX) で開いたときは入力済みにする。フラグメントはすぐ消す
+(function () {
+  var m = location.hash.match(/[#&]c=([A-Za-z0-9-]+)/);
+  if (m) {
+    document.getElementById('code').value = m[1];
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+</script>
+{% endblock %}

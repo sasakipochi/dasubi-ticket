@@ -1,0 +1,11 @@
+# 手元の k3s 用。秘密情報は make が secrets.env を作る (git 管理外)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+secretGenerator:
+  - name: dasubi-ticket
+    namespace: dasubi-ticket
+    envs: [secrets.env]
+generatorOptions:
+  disableNameSuffixHash: true

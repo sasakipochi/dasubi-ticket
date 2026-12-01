@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+app/staticfiles/
+
+# 秘密情報・環境ごとの設定
+k8s/local/secrets.env
+k8s/local/*.env
+deploy/gcp.env
+deploy/.last-image
+*.env
+!deploy/gcp.env.example
+
+# 公開しないもの (作業記録・内部向けの資料・指示書・劇場の座席表 PDF)
+worklog.md
+accounts-setup.md
+dasvidaniya-ticket-claude-code*.md
+deploy-plan.md
+dns-records.md
+docs/
+reference/

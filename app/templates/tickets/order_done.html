@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load tickets_extras %}
+{% block title %}{% if order.status == "confirmed" %}お申し込み完了{% else %}ご注文の状況{% endif %}{% endblock %}
+{% block head %}{% if order.status == "pending" and processing %}<meta http-equiv="refresh" content="4">{% endif %}{% endblock %}
+{% block content %}
+{% if order.status == "confirmed" %}
+<h1>{% if order.kind == "paid" %}ご購入が完了しました{% else %}お申し込みが完了しました{% endif %}</h1>
+<div class="card accent">
+  <p>注文番号 <strong>{{ order.number }}</strong>{% if order.kind == "paid" %}　お支払い {{ order.amount }}円{% endif %}</p>
+  <ul>{% for t in tickets %}<li><strong>{{ t.seat.label }}</strong></li>{% endfor %}</ul>
+  <p>チケット（QR コード）を <strong>{{ order.buyer_email }}</strong> にお送りしました。</p>
+</div>
+<h2>次にできること</h2>
+<ul>
+  <li><strong>ほかの方にお渡しする：</strong>マイチケットで席を選び、その方のメールアドレスへ「譲渡」すると、その方に QR コード付きのメールが届きます。</li>
+  <li><strong>印刷する：</strong>マイチケットから全席分の PDF を印刷して、手渡すこともできます。</li>
+</ul>
+<div class="btn-row"><a class="btn primary block" href="/my/">マイチケットへ</a></div>
+<p class="small muted">メールが届かないときは、迷惑メールのフォルダをご確認ください。携帯電話のメールの場合は <a href="/guide/mail-settings/">受信設定</a> が必要なことがあります。</p>
+
+{% elif order.status == "pending" %}
+  {% if processing %}
+  <h1>お支払いを確認しています</h1>
+  <p class="msg info">決済サービスからの確認を待っています。この画面は自動で更新されます。そのまま少しお待ちください。</p>
+  {% else %}
+  <h1>お支払いがまだ済んでいません</h1>
+  {% endif %}
+  <div class="card">
+    <p>注文番号 <strong>{{ order.number }}</strong>　{{ order.amount }}円（{{ order.quantity }}枚）</p>
+    <ul>{% for t in tickets %}<li>{{ t.seat.label }}</li>{% endfor %}</ul>
+    {% if order.checkout_expires_at %}<p>座席は <strong>{{ order.checkout_expires_at|date:"H時i分" }}</strong> まで確保しています。</p>{% endif %}
+  </div>
+  {% if not processing %}
+  <form method="post" action="/order/{{ order.number }}/pay/">{% csrf_token %}<div class="btn-row"><button class="btn primary block">支払いへ進む</button></div></form>
+  <form method="post" action="/order/{{ order.number }}/cancel/">{% csrf_token %}<div class="btn-row"><button class="btn block">購入をやめる（座席の確保を解除）</button></div></form>
+  {% endif %}
+
+{% elif order.status == "review" %}
+<h1>ご注文を確認しています</h1>
+<p class="msg info">お支払いの確認に時間がかかっています。担当者が確認してご連絡します。お問い合わせ: <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>（注文番号 {{ order.number }}）</p>
+
+{% else %}
+<h1>このご注文は{{ order.get_status_display }}です</h1>
+<p>お支払いが済まなかったため、座席の確保は解除されました。もう一度お選びください。</p>
+<div class="btn-row"><a class="btn primary block" href="/buy/">座席を選び直す</a></div>
+{% endif %}
+{% endblock %}

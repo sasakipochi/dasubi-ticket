@@ -1,0 +1,9 @@
+.venv
+**/__pycache__
+**/*.pyc
+app/staticfiles
+reference
+k8s
+*.md
+tools
+.pytest_cache

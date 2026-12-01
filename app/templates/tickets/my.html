@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}マイチケット{% endblock %}
+{% block content %}
+<h1>マイチケット</h1>
+<p class="muted small">{{ user.name|default:"" }} {{ user.email }}　<a href="/account/">登録情報</a></p>
+{% if not tickets %}
+<div class="card"><p>まだチケットがありません。</p><div class="btn-row"><a class="btn primary" href="/">公演のページへ</a></div></div>
+{% else %}
+<div class="card">
+  <p>取得した席 <strong>{{ active|length }}</strong> 席（自分用 {{ self_count }} 席・譲渡済み {{ given_count }} 席）</p>
+</div>
+
+<form method="post" id="tform">
+  {% csrf_token %}
+  <input type="hidden" name="request_key" value="{{ request_key }}">
+  <h2>席の一覧</h2>
+  <p class="small">席を選んで（□に印）、下のボタンで譲渡・印刷・メール送信ができます。</p>
+  <p><button type="button" class="linklike" id="selall">すべて選ぶ</button>　<button type="button" class="linklike" id="selnone">選択を外す</button></p>
+  {% for t in tickets %}
+  <div class="ticket-row">
+    {% if t.status == "valid" %}<input type="checkbox" name="ticket" value="{{ t.id }}" id="t{{ t.id }}" aria-label="{{ t.seat.label }}">{% else %}<span></span>{% endif %}
+    <div>
+      <label for="t{{ t.id }}" class="ticket-seat" style="margin:0">{{ t.seat.label }}</label>
+      {% if t.status == "cancelled" %}<span class="badge cancelled">取消済み</span>
+      {% elif t.status == "used" %}<span class="badge used">入場済み</span>
+      {% elif t.recipient_email %}<span class="badge given">譲渡済み</span>
+      {% else %}<span class="badge self">自分用</span>{% endif %}
+      {% if t.recipient_email and t.status != "cancelled" %}
+      <div>→ <strong>{{ t.recipient_name|default:"" }}{% if t.recipient_name %} 様{% endif %}</strong> {{ t.recipient_email }}
+        <span class="small muted">（{{ t.transferred_at|date:"n/j H:i" }} 譲渡{% with e=t.emails.first %}{% if e %}・{{ e.get_status_display }}{% endif %}{% endwith %}）</span></div>
+      {% endif %}
+      <div class="ticket-actions">
+        <a class="btn small" href="/my/tickets/{{ t.id }}/">QR を表示</a>
+        {% if t.status == "valid" %}
+          <a class="btn small" href="/my/tickets/{{ t.id }}/qr.png">QR 画像を保存</a>
+          {% if t.recipient_email %}
+            <a class="btn small" href="/my/tickets/{{ t.id }}/resend/">再送</a>
+            <a class="btn small" href="/my/tickets/{{ t.id }}/revoke/">譲渡を取りやめ</a>
+          {% endif %}
+          {% if t.order.kind == "invite" %}<a class="btn small" href="/my/tickets/{{ t.id }}/cancel/">取消</a>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="selbar">
+    <div class="btn-row" style="margin:0">
+      <button class="btn primary" formaction="/my/transfer/" formmethod="post" name="step" value="input">選んだ席を譲渡する</button>
+      <button class="btn" formaction="/my/tickets.pdf" formmethod="get" id="pdfbtn">印刷用 PDF</button>
+      <button class="btn" formaction="/my/mail/" formmethod="post">自分宛てにメールで送る</button>
+    </div>
+    <p class="small muted" style="margin:4px 0 0">席を選ばずに PDF・メールを使うと、すべての有効な席が対象になります。</p>
+  </div>
+</form>
+
+{% if by_recipient %}
+<h2>譲渡先ごとの一覧</h2>
+<table class="list">
+  <thead><tr><th>譲渡先</th><th>席</th></tr></thead>
+  <tbody>
+  {% for key, ts in by_recipient %}
+    <tr><td><strong>{{ key.1|default:"" }}{% if key.1 %} 様{% endif %}</strong><br><span class="small">{{ key.0 }}</span></td>
+      <td>{{ ts|length }}席<br>{% for t in ts %}<span class="small">{{ t.seat.label }}</span>{% if not forloop.last %}、{% endif %}{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+<h2>ログイン</h2>
+<form method="post" action="/logout/all/">{% csrf_token %}<button class="btn small">すべての端末からログアウト</button></form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var boxes = function () { return document.querySelectorAll('#tform input[name=ticket]'); };
+  var a = document.getElementById('selall'), n = document.getElementById('selnone');
+  if (a) a.onclick = function () { boxes().forEach(function (b) { b.checked = true; }); };
+  if (n) n.onclick = function () { boxes().forEach(function (b) { b.checked = false; }); };
+  // PDF は GET なので id= で渡す
+  var f = document.getElementById('tform'), pdf = document.getElementById('pdfbtn');
+  if (pdf) pdf.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    var q = Array.prototype.map.call(document.querySelectorAll('#tform input[name=ticket]:checked'), function (b) { return 'id=' + b.value; }).join('&');
+    location.href = '/my/tickets.pdf' + (q ? '?' + q : '');
+  });
+})();
+</script>
+{% endblock %}

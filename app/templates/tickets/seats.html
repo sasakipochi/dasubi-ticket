@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}座席を選ぶ{% endblock %}
+{% block content %}
+<h1>座席を選ぶ</h1>
+{% if paid %}<p class="muted small">一般販売：全席指定 {{ perf.price }}円（税込）、1回に {{ max_n }} 枚まで</p>
+{% else %}<p class="muted small">クーポン「{{ coupon.name }}」：あと {{ coupon.remaining }} 枚、1回に {{ coupon.max_per_order }} 枚まで</p>{% endif %}
+
+<div class="card accent">
+  <h2 style="margin-top:0">おまかせで選ぶ</h2>
+  <p>枚数と階を選ぶと、通路をはさまない並びの席をこちらでお選びします。次の画面で確認できます。</p>
+  <form method="post" action="/seats/select/">
+    {% csrf_token %}<input type="hidden" name="auto" value="1">
+    <label for="auto-q">枚数</label>
+    <select id="auto-q" name="quantity">{% for n in quantities %}<option value="{{ n }}">{{ n }}枚</option>{% endfor %}</select>
+    <label for="auto-f">階</label>
+    <select id="auto-f" name="floor"><option value="">どの階でもよい</option><option value="1">1階</option><option value="2">2階</option><option value="3">3階</option></select>
+    <div class="btn-row"><button class="btn primary block">おまかせで選ぶ</button></div>
+  </form>
+</div>
+
+<h2>座席表から選ぶ</h2>
+<p>席をタップすると選べます。もう一度タップすると外れます。<span class="small muted">（＋ − ボタンで拡大・縮小、指でずらせます）</span></p>
+<details class="card overview-card" open>
+  <summary><strong>ホール全体の図</strong> <span class="small muted">（黒い点が、いま下に表示している場所。図を押すと、その場所に切り替わります）</span></summary>
+  <svg id="overview" role="img" aria-label="ホール全体の図" xmlns="http://www.w3.org/2000/svg"></svg>
+</details>
+<div class="zone-tabs" role="tablist" aria-label="階・場所">
+  {% for group, items in zone_groups %}
+  <div class="zone-group"><span class="zone-floor">{{ group }}</span>
+    {% for key, label in items %}<button type="button" role="tab" data-zone="{{ key }}" aria-label="{{ group }} {{ label }}" aria-selected="{% if key == '1' %}true{% else %}false{% endif %}">{% if key == "1" %}全体{% else %}{{ label }}{% endif %}</button>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<p class="now-zone" id="now-zone" aria-live="polite"></p>
+<div class="seatmap-box">
+  <svg id="seatmap" role="img" aria-label="座席表" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="zoom"><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">−</button></div>
+</div>
+<ul class="legend" aria-label="色の意味">
+  <li class="free"><i></i>空席</li><li class="sel"><i></i>選択中</li><li class="taken"><i></i>申込済み</li><li class="na"><i></i>選べない席</li>
+</ul>
+
+<details class="card">
+  <summary><strong>一覧から選ぶ（キーボード・読み上げ向け）</strong></summary>
+  <label for="list-row">列</label>
+  <select id="list-row"></select>
+  <div id="list-seats" role="group" aria-label="空いている席"></div>
+</details>
+
+<form method="post" action="/seats/select/" id="selform" class="selbar">
+  {% csrf_token %}
+  <div class="list" id="sellist" aria-live="polite">まだ選んでいません</div>
+  <div id="selinputs"></div>
+  <button class="btn primary block" id="selnext" disabled>選んだ席で次へ（<span id="selcount">0</span>枚）</button>
+</form>
+{% endblock %}
+{% block scripts %}
+{{ selected|json_script:"seat-selected" }}
+{{ zone_labels|json_script:"zone-labels" }}
+<script>window.SEATMAP = {dataUrl: "/seats/data.json", max: {{ max_n }} };</script>
+<script src="{% static 'js/seatmap.js' %}"></script>
+{% endblock %}

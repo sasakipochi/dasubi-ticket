@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}座席の状況{% endblock %}
+{% block content %}
+<p><a href="/staff/">← 集計</a></p>
+<h1>座席の状況</h1>
+<p class="small">色: 白=空席、灰=販売対象外、赤=有効、緑=入場済み、橙=仮押さえ。枠の色: 青=招待ブロック、黒=一般、紫=関係者。席にマウスを置くと申込者・譲渡先が出ます。</p>
+<div class="floor-tabs" role="tablist">{% for f in "123" %}<button type="button" data-floor="{{ f }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ f }}階</button>{% endfor %}</div>
+<div class="seatmap-box"><svg id="amap" xmlns="http://www.w3.org/2000/svg" style="height:75vh"></svg></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("amap"), data = [], floor = 1;
+  var fill = {free: "#fff", na: "#ccc", valid: "#a8192e", used: "#1d6b3a", held: "#e08a00"};
+  var stroke = {invite: "#1a5fb4", general: "#222", reserved: "#7b2fa8"};
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var fs = data.filter(function (s) { return s[1] === floor; });
+    var xs = fs.map(function (s) { return s[5]; }), ys = fs.map(function (s) { return s[6]; });
+    svg.setAttribute("viewBox", [Math.min.apply(null, xs) - 10, Math.min.apply(null, ys) - 10, Math.max.apply(null, xs) - Math.min.apply(null, xs) + 20, Math.max.apply(null, ys) - Math.min.apply(null, ys) + 20].join(" "));
+    fs.forEach(function (s) {
+      var c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", s[5]); c.setAttribute("cy", s[6]); c.setAttribute("r", 2.8);
+      c.setAttribute("fill", fill[s[7]] || "#fff"); c.setAttribute("stroke", stroke[s[8]] || "#999"); c.setAttribute("stroke-width", .9);
+      var t = document.createElementNS(NS, "title");
+      t.textContent = s[1] + "階 " + (s[2] ? s[2] + " " : "") + s[3] + "列 " + s[4] + "番 [" + s[8] + "] " + s[7] + (s[9] ? " / " + s[9] : "") + (s[10] ? " → " + s[10] : "");
+      c.appendChild(t); svg.appendChild(c);
+    });
+  }
+  document.querySelectorAll(".floor-tabs button").forEach(function (b) {
+    b.onclick = function () { floor = +b.dataset.floor; document.querySelectorAll(".floor-tabs button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); }); draw(); };
+  });
+  fetch("/staff/seats/map/data.json", {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) { data = d.seats; draw(); });
+})();
+</script>
+{% endblock %}

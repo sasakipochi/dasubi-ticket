@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}確認のメールをお送りしました{% endblock %}
+{% block content %}
+<h1>確認のメールをお送りしました</h1>
+<p><strong>{{ email }}</strong> 宛てのメールのリンクを押すと、変更が完了します（すでにほかのアカウントで使われているアドレスには送りません）。</p>
+<p><a href="/account/">登録情報へ戻る</a></p>
+{% endblock %}

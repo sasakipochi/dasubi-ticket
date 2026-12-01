@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Google でログインできませんでした{% endblock %}
+{% block content %}
+<h1>Google でログインできませんでした</h1>
+{% if reason == "exists" %}
+<p class="error"><strong>{{ email }}</strong> は、メールのリンクでログインするアカウントとして登録済みです。</p>
+<p>安全のため、自動では結び付けません。次の手順で連携してください。</p>
+<ol><li>メールのリンクでログインする</li><li>「登録情報」の「Google アカウントを連携する」を押す</li></ol>
+{% else %}
+<p class="error">Google アカウントのメールアドレスが確認できませんでした。メールのリンクでログインしてください。</p>
+{% endif %}
+<div class="btn-row"><a class="btn primary block" href="/login/">メールのリンクでログインする</a></div>
+{% endblock %}
