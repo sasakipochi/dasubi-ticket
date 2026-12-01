@@ -225,3 +225,18 @@ def test_https_post_with_same_origin_passes_csrf(settings):
     assert r.status_code == 302
     r = c.post("/login/", {"email": "a@example.org", "csrfmiddlewaretoken": token}, secure=True, HTTP_ORIGIN="null")
     assert r.status_code == 403
+
+
+@pytest.mark.django_db
+def test_admin_seat_map_has_zones(settings):
+    settings.ADMIN_REQUIRE_OTP = False
+    perf = make_perf()
+    make_seats(perf, floor=2)
+    a = User.objects.create_user("kanri2@example.org", password="pw-xyz-12345", is_staff=True)
+    a.groups.add(Group.objects.get_or_create(name="管理者")[0])
+    c = Client()
+    c.force_login(a)
+    page = c.get("/staff/seats/map/").content.decode()
+    assert "バルコニー左" in page and "左袖" in page
+    rows = c.get("/staff/seats/map/data.json").json()["seats"]
+    assert all(r[11] in ("2L", "2C", "2R", "2BL", "2BR") for r in rows)

@@ -17,7 +17,7 @@ from . import render as rnd
 from . import services
 from .models import CheckInLog, Coupon, EmailOutbox, Order, Seat, Ticket
 from .seatimport import import_seats
-from .views import current_performance
+from .views import ZONE_GROUPS, ZONE_LABELS, current_performance
 
 
 def checkin_staff_required(view):
@@ -217,7 +217,7 @@ def seat_import(request):
 @admin_required
 def seat_map_admin(request):
     perf = current_performance()
-    return render(request, "staff/seat_map.html", {"perf": perf})
+    return render(request, "staff/seat_map.html", {"perf": perf, "zone_groups": ZONE_GROUPS, "zone_labels": ZONE_LABELS})
 
 
 @admin_required
@@ -230,7 +230,7 @@ def seat_admin_data(request):
         t = tickets.get(s.id)
         out.append([s.id, s.floor, s.section, s.row, s.number, round(s.x, 1), round(s.y, 1),
                     t.status if t else ("free" if s.sellable else "na"), s.block,
-                    (t.order.buyer_name if t else ""), (t.recipient_name or t.recipient_email if t else "")])
+                    (t.order.buyer_name if t else ""), (t.recipient_name or t.recipient_email if t else ""), s.zone])
     return JsonResponse({"seats": out})
 
 

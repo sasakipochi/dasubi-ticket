@@ -40,7 +40,7 @@
     var xs = fs.map(function (s) { return s.x; }), ys = fs.map(function (s) { return s.y; });
     var minx = Math.min.apply(null, xs) - 14, maxx = Math.max.apply(null, xs) + 14;
     var miny = Math.min.apply(null, ys) - 26, maxy = Math.max.apply(null, ys) + 12;
-    full = {x: minx, y: miny, w: maxx - minx, h: maxy - miny};
+    full = fitAspect({x: minx, y: miny, w: maxx - minx, h: maxy - miny});
     view = {x: full.x, y: full.y, w: full.w, h: full.h};
     // ステージの方向 (上)
     var cx = (minx + maxx) / 2;
@@ -80,10 +80,21 @@
     applyView();
   }
 
+  // 表示範囲を座席表の枠と同じ縦横比に広げる。
+  // 縦長の区分 (2階バルコニーなど) で縦長のまま拡大すると、幅の下限で止まって席が大きくならず、選べなくなっていた
+  function fitAspect(b) {
+    var r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return b;
+    var a = r.width / r.height;
+    if (b.w / b.h < a) { var w = b.h * a; return {x: b.x - (w - b.w) / 2, y: b.y, w: w, h: b.h}; }
+    var h = b.w / a;
+    return {x: b.x, y: b.y, w: b.w, h: h};
+  }
+
   function applyView() { svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" ")); }
 
   function zoomAt(px, py, factor) {
-    var nw = Math.max(80, Math.min(full.w, view.w * factor));
+    var nw = Math.max(30, Math.min(full.w, view.w * factor));  // 30pt ≒ 席5つ分まで拡大できる
     var nh = nw * (view.h / view.w);
     view.x = px - (px - view.x) * (nw / view.w);
     view.y = py - (py - view.y) * (nh / view.h);
@@ -94,7 +105,7 @@
   function clamp() {
     if (view.w >= full.w) { view.x = full.x; view.y = full.y; view.w = full.w; view.h = full.h; return; }
     view.x = Math.max(full.x, Math.min(view.x, full.x + full.w - view.w));
-    view.y = Math.max(full.y - view.h / 2, Math.min(view.y, full.y + full.h - view.h / 2));
+    view.y = Math.max(full.y, Math.min(view.y, full.y + full.h - view.h));
   }
 
   function toSvg(ev) {

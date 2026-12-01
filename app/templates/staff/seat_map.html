@@ -3,32 +3,77 @@
 {% block content %}
 <p><a href="/staff/">← 集計</a></p>
 <h1>座席の状況</h1>
-<p class="small">色: 白=空席、灰=販売対象外、赤=有効、緑=入場済み、橙=仮押さえ。枠の色: 青=招待ブロック、黒=一般、紫=関係者。席にマウスを置くと申込者・譲渡先が出ます。</p>
-<div class="floor-tabs" role="tablist">{% for f in "123" %}<button type="button" data-floor="{{ f }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ f }}階</button>{% endfor %}</div>
-<div class="seatmap-box"><svg id="amap" xmlns="http://www.w3.org/2000/svg" style="height:75vh"></svg></div>
+<p class="small">中の色: 白=空席、灰=販売対象外、赤=有効、緑=入場済み、橙=仮押さえ（支払い待ち）。枠の色: 青=招待ブロック、黒=一般、紫=関係者。<br>席を押す（マウスを置く）と、席番号・状態・申込者・譲渡先が下に出ます。</p>
+<div class="zone-tabs" role="tablist" aria-label="階・場所">
+  {% for group, items in zone_groups %}
+  <div class="zone-group"><span class="zone-floor">{{ group }}</span>
+    {% for key, label in items %}<button type="button" role="tab" data-zone="{{ key }}" aria-selected="{% if key == '1' %}true{% else %}false{% endif %}">{% if key == "1" %}全体{% else %}{{ label }}{% endif %}</button>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<p class="now-zone" id="now-zone"></p>
+<div class="seatmap-box"><svg id="amap" xmlns="http://www.w3.org/2000/svg" style="height:70vh"></svg></div>
+<p id="seat-info" class="card small" aria-live="polite">席を押すと詳細が出ます。</p>
+<table class="list" id="zone-sum"></table>
+{{ zone_labels|json_script:"zone-labels" }}
 {% endblock %}
 {% block scripts %}
 <script>
 (function () {
-  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("amap"), data = [], floor = 1;
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("amap"), data = [], zone = "1";
+  var labels = JSON.parse(document.getElementById("zone-labels").textContent);
   var fill = {free: "#fff", na: "#ccc", valid: "#a8192e", used: "#1d6b3a", held: "#e08a00"};
   var stroke = {invite: "#1a5fb4", general: "#222", reserved: "#7b2fa8"};
+  var stLabel = {free: "空席", na: "販売対象外", valid: "有効", used: "入場済み", held: "仮押さえ"};
+  function seatText(s) {
+    return s[1] + "階 " + (s[2] ? s[2] + " " : "") + s[3] + "列 " + s[4] + "番 ［" + s[8] + "］ " + (stLabel[s[7]] || s[7]) +
+      (s[9] ? "／申込: " + s[9] : "") + (s[10] ? "／譲渡先: " + s[10] : "");
+  }
   function draw() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var fs = data.filter(function (s) { return s[1] === floor; });
+    var fs = data.filter(function (s) { return s[11] === zone; });
+    if (!fs.length) return;
     var xs = fs.map(function (s) { return s[5]; }), ys = fs.map(function (s) { return s[6]; });
-    svg.setAttribute("viewBox", [Math.min.apply(null, xs) - 10, Math.min.apply(null, ys) - 10, Math.max.apply(null, xs) - Math.min.apply(null, xs) + 20, Math.max.apply(null, ys) - Math.min.apply(null, ys) + 20].join(" "));
+    var b = {x: Math.min.apply(null, xs) - 12, y: Math.min.apply(null, ys) - 12};
+    b.w = Math.max.apply(null, xs) + 12 - b.x; b.h = Math.max.apply(null, ys) + 12 - b.y;
+    // 枠と同じ縦横比に広げる (縦長の区分でも席が小さくなりすぎない)
+    var r = svg.getBoundingClientRect(), a = r.width / r.height;
+    if (b.w / b.h < a) { var w = b.h * a; b.x -= (w - b.w) / 2; b.w = w; } else { var h = b.w / a; b.y -= (h - b.h) / 2; b.h = h; }
+    svg.setAttribute("viewBox", [b.x, b.y, b.w, b.h].join(" "));
+    var rows = {};
+    fs.forEach(function (s) { var k = s[2] + s[3]; if (!rows[k] || s[5] < rows[k][5]) rows[k] = s; });
+    Object.keys(rows).forEach(function (k) {
+      var s = rows[k], t = document.createElementNS(NS, "text");
+      t.setAttribute("x", s[5] - 6); t.setAttribute("y", s[6] + 2); t.setAttribute("text-anchor", "end");
+      t.setAttribute("class", "rowlabel"); t.textContent = (s[2] ? s[2] + " " : "") + s[3]; svg.appendChild(t);
+    });
+    var sum = {};
     fs.forEach(function (s) {
       var c = document.createElementNS(NS, "circle");
       c.setAttribute("cx", s[5]); c.setAttribute("cy", s[6]); c.setAttribute("r", 2.8);
       c.setAttribute("fill", fill[s[7]] || "#fff"); c.setAttribute("stroke", stroke[s[8]] || "#999"); c.setAttribute("stroke-width", .9);
-      var t = document.createElementNS(NS, "title");
-      t.textContent = s[1] + "階 " + (s[2] ? s[2] + " " : "") + s[3] + "列 " + s[4] + "番 [" + s[8] + "] " + s[7] + (s[9] ? " / " + s[9] : "") + (s[10] ? " → " + s[10] : "");
-      c.appendChild(t); svg.appendChild(c);
+      c.style.cursor = "pointer";
+      var t = document.createElementNS(NS, "title"); t.textContent = seatText(s); c.appendChild(t);
+      c.addEventListener("click", function () { document.getElementById("seat-info").textContent = seatText(s); });
+      c.addEventListener("mouseenter", function () { document.getElementById("seat-info").textContent = seatText(s); });
+      svg.appendChild(c);
+      sum[s[7]] = (sum[s[7]] || 0) + 1;
+    });
+    document.getElementById("now-zone").textContent = "表示中: " + (labels[zone] || zone) + "（" + fs.length + "席）";
+    var tb = document.getElementById("zone-sum");
+    tb.innerHTML = "<tr><th>状態</th><th>席数</th></tr>";
+    ["free", "held", "valid", "used", "na"].forEach(function (k) {
+      if (!sum[k]) return;
+      var tr = document.createElement("tr"), a1 = document.createElement("td"), a2 = document.createElement("td");
+      a1.textContent = stLabel[k]; a2.textContent = sum[k]; tr.appendChild(a1); tr.appendChild(a2); tb.appendChild(tr);
     });
   }
-  document.querySelectorAll(".floor-tabs button").forEach(function (b) {
-    b.onclick = function () { floor = +b.dataset.floor; document.querySelectorAll(".floor-tabs button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); }); draw(); };
+  document.querySelectorAll(".zone-tabs button").forEach(function (b) {
+    b.onclick = function () {
+      zone = b.dataset.zone;
+      document.querySelectorAll(".zone-tabs button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+      draw();
+    };
   });
   fetch("/staff/seats/map/data.json", {credentials: "same-origin"}).then(function (r) { return r.json(); }).then(function (d) { data = d.seats; draw(); });
 })();
