@@ -17,7 +17,7 @@
       <p>次の方に、QR コード付きのメールをお送りします。</p>
       <p style="font-size:1.4rem;font-weight:800;word-break:break-all">{{ email }}</p>
       {% if name %}<p>宛名: <strong>{{ name }} 様</strong></p>{% endif %}
-      {% if changing %}<p class="error">別の方に譲渡していた席（{{ changing|length }}席）は QR コードを作り直します。前にお送りしたメールの QR は使えなくなります。</p>{% endif %}
+      {% if changing %}<p class="error">別の方に譲渡していた席（{{ changing|length }}席）は QR コードを作り直します。前にお送りしたメールの QR は使えなくなり、<strong>前の方には、使えなくなったことをメールでお知らせします。</strong></p>{% endif %}
     </div>
     <input type="hidden" name="email" value="{{ email }}"><input type="hidden" name="email2" value="{{ email2 }}"><input type="hidden" name="name" value="{{ name }}">
     <div class="btn-row">

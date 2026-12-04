@@ -1,3 +1,5 @@
 <p style="font-family:sans-serif;font-size:16px;margin:0 0 12px">{% if recipient_name %}{{ recipient_name }} 様{% else %}ご招待の皆さま{% endif %}<br><strong>{{ order.buyer_name }} 様</strong>から、演奏会のチケットが届いています。<br>ログインやお手続きは必要ありません。</p>
 {% include "email/_ticket_html.html" %}
+<p style="margin:16px 0 0"><strong>チケットが使えるか確かめる（当日の前に）</strong><br>送り主が譲渡を変更・取りやめると、このチケットは使えなくなります（そのときはメールでお知らせします）。次のリンクで、いつでも確かめられます。<br>
+{% for t in tickets %}<a href="{{ site_url }}/check/#k={{ t.qr_token }}" style="color:#7d0f20">{{ t.seat.label }} を確かめる</a><br>{% endfor %}</p>
 {% include "email/_footer_html.html" %}

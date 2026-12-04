@@ -49,9 +49,13 @@
 
 <form method="post" action="/seats/select/" id="selform" class="selbar">
   {% csrf_token %}
+  <p class="small" id="selkept" hidden>前に選んだ席が選ばれたままです。席を押すと追加・解除になります。</p>
   <div class="list" id="sellist" aria-live="polite">まだ選んでいません</div>
   <div id="selinputs"></div>
-  <button class="btn primary block" id="selnext" disabled>選んだ席で次へ（<span id="selcount">0</span>枚）</button>
+  <div class="btn-row" style="margin:6px 0 0">
+    <button type="button" class="btn" id="selclear" hidden style="flex:0 1 11em">選択をすべて解除</button>
+    <button class="btn primary" id="selnext" disabled>選んだ席で次へ（<span id="selcount">0</span>枚）</button>
+  </div>
 </form>
 {% endblock %}
 {% block scripts %}

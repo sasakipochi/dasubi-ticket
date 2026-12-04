@@ -48,6 +48,7 @@ tickets_patterns = ([
     path("my/transfer/", tv.transfer, name="transfer"),
     path("my/mail/", tv.mail_to_self, name="mail_self"),
     path("guide/<str:page>/", tv.guide, name="guide"),
+    path("check/", tv.check_ticket, name="check"),
 ], "tickets")
 
 staff_patterns = ([

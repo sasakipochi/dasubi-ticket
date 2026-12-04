@@ -23,6 +23,8 @@
       byId = {};
       seats.forEach(function (s) { byId[s.id] = s; });
       selected = selected.filter(function (id) { return byId[id] && byId[id].st === "free"; });
+      // 確認画面から「座席を選び直す」で戻ったとき: 前の選択が残っていることを知らせる
+      document.getElementById("selkept").hidden = !selected.length;
       if (selected.length) zone = byId[selected[0]].zone;
       drawOverview();
       setTab();
@@ -211,7 +213,18 @@
     });
     document.getElementById("selcount").textContent = selected.length;
     document.getElementById("selnext").disabled = !selected.length;
+    document.getElementById("selclear").hidden = !selected.length;
+    if (!selected.length) document.getElementById("selkept").hidden = true;
   }
+
+  // 選択をすべて解除 (多く選んだあとで1席ずつ外さなくてよいように)
+  document.getElementById("selclear").addEventListener("click", function () {
+    selected = [];
+    floorSeats().forEach(function (s) { if (s.el) s.el.setAttribute("class", "seat " + s.st); });
+    updateSel();
+    buildListSeats();
+    markOverview();
+  });
 
   // ホール全体の図: 全席を小さな点で描き、表示区分ごとの枠を重ねる。枠を押すとその区分に切り替える
   var ov = document.getElementById("overview");

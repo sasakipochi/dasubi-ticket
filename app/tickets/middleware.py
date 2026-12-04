@@ -1,7 +1,7 @@
 class NoStoreMiddleware:
     """ログインが必要な画面・チケット・受付はブラウザや中継にキャッシュさせない。"""
 
-    PREFIXES = ("/my/", "/order/", "/staff/", "/login/", "/account/", "/admin/")
+    PREFIXES = ("/my/", "/order/", "/staff/", "/login/", "/account/", "/admin/", "/check/")
 
     def __init__(self, get_response):
         self.get_response = get_response

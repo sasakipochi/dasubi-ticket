@@ -209,6 +209,7 @@ RATE_LIMITS = {
     "transfer_user": (100, 3600),
     "resend_ticket": (5, 3600),  # チケットごと
     "self_mail_user": (10, 3600),
+    "check_ip": (60, 3600),  # チケットが有効か確かめる
 }
 # レート制限で使う送信元 IP の取り方 (Cloud Run / Traefik の前段が付ける X-Forwarded-For の右から何番目か)
 TRUSTED_PROXY_COUNT = int(env("TRUSTED_PROXY_COUNT", "1"))

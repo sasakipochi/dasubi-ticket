@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}チケットが使えるか確かめる{% endblock %}
+{% block content %}
+<h1>チケットが使えるか確かめる</h1>
+<div id="result" class="card" aria-live="polite"><p>確認しています…</p></div>
+<p class="small muted">この画面は、届いたメールのリンクから開いてください。ログインは不要です。</p>
+<noscript><p class="error">この画面には JavaScript が必要です。</p></noscript>
+{% csrf_token %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var box = document.getElementById("result");
+  var m = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
+  history.replaceState(null, "", location.pathname);
+  function show(cls, head, lines) {
+    box.className = "card " + (cls === "ok" ? "accent" : "");
+    box.innerHTML = "";
+    var h = document.createElement("p"); h.className = "msg " + (cls === "ok" ? "success" : "error"); h.textContent = head; box.appendChild(h);
+    lines.forEach(function (t) { if (!t) return; var p = document.createElement("p"); p.textContent = t; box.appendChild(p); });
+  }
+  if (!m) { show("ng", "リンクが正しく開けませんでした", ["届いたメールのリンクを、もう一度押してください。"]); return; }
+  fetch("/check/", {method: "POST", credentials: "same-origin",
+    headers: {"Content-Type": "application/json", "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value},
+    body: JSON.stringify({k: m[1]})}).then(function (r) { return r.json(); }).then(function (d) {
+    var seat = d.seat ? [d.title, d.when, d.seat] : [];
+    if (d.status === "valid") show("ok", "このチケットは使えます", seat.concat(["当日は、届いたメールの QR コードを受付でお見せください。"]));
+    else if (d.status === "used") show("ng", "このチケットは入場済みです", seat);
+    else if (d.status === "retired") show("ng", "このチケットは使えなくなりました", seat.concat(["送り主（" + d.from + " 様）が、この席の譲渡を変更または取りやめました。" + d.from + " 様にご確認ください。"]));
+    else if (d.status === "cancelled") show("ng", "このチケットは取消されています", seat.concat([d.from ? d.from + " 様にご確認ください。" : ""]));
+    else if (d.status === "limited") show("ng", "確認の回数が多すぎます", ["しばらくしてからお試しください。"]);
+    else show("ng", "チケットが見つかりません", ["届いたメールのリンクを、もう一度押してください。"]);
+  }).catch(function () { show("ng", "確認できませんでした", ["通信できる場所で、もう一度お試しください。"]); });
+})();
+</script>
+{% endblock %}

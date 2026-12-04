@@ -1,0 +1,9 @@
+{% load tickets_extras %}<div style="font-family:'Hiragino Sans','Noto Sans JP',Meiryo,sans-serif;font-size:16px;line-height:1.7;color:#1f1b17">
+<p>{% if recipient_name %}{{ recipient_name }} 様{% else %}ご招待の皆さま{% endif %}</p>
+<p style="font-size:18px;font-weight:bold;color:#a8192e">{{ order.buyer_name }} 様からお送りしたチケットが、使えなくなりました。</p>
+<p>{% if reason == "cancelled" %}チケットが取消されました。{% else %}{{ order.buyer_name }} 様が、この席の譲渡を変更または取りやめました。{% endif %}</p>
+<table cellpadding="6" style="border:2px solid #1f1b17;border-radius:8px"><tr><td>
+<strong>{{ perf.title }}</strong><br>{{ perf.starts_at|jdate }} {{ perf.starts_at|jtime }} 開演<br>{{ perf.venue }}<br>
+<span style="font-size:20px;font-weight:bold">{{ t.seat.label }}</span></td></tr></table>
+<p>前にお送りしたメールの QR コード・受付用番号では入場できません。<br>お心当たりのない場合や、ご不明な点は、{{ order.buyer_name }} 様にご確認ください。</p>
+<p style="font-size:14px;color:#5e554b">このメールに返信すると、問合せ窓口に届きます。<br>お問い合わせ: {{ contact_email }}<br>オーケストラ・ダスビダーニャ チケット係</p></div>

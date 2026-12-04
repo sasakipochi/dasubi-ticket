@@ -228,3 +228,72 @@ def test_reset_test_data_keeps_settings():
     assert Seat.objects.filter(performance=perf).count() > 0
     assert Coupon.objects.get().used_tickets == 0
     assert User.objects.filter(id=staff.id).exists() and not User.objects.filter(id=u.id).exists()
+
+
+def _mails_to(addr):
+    return [m for m in mail.outbox if m.to == [addr]]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_previous_recipients_are_notified_on_change_revoke_cancel():
+    """A → B → C と譲渡し直す悪用: A・B には「使えなくなった」メールが届く。"""
+    perf, u, ts = _setup(1)
+    t = ts[0]
+    mail.outbox.clear()
+    services.transfer(u, [t.id], "a@example.org", "Aさん", key())
+    services.transfer(u, [t.id], "b@example.org", "Bさん", key())
+    services.transfer(u, [t.id], "c@example.org", "Cさん", key())
+    for addr in ("a@example.org", "b@example.org"):
+        subjects = [m.subject for m in _mails_to(addr)]
+        assert any("使えなくなりました" in s for s in subjects), (addr, subjects)
+        notice = [m for m in _mails_to(addr) if "使えなくなりました" in m.subject][0]
+        assert t.seat.label in notice.body and "c@example.org" not in notice.body  # 新しい譲渡先は書かない
+    assert not any("使えなくなりました" in m.subject for m in _mails_to("c@example.org"))
+    # 取りやめ → C にも届く
+    services.revoke_transfer(u, t.id)
+    assert any("使えなくなりました" in m.subject for m in _mails_to("c@example.org"))
+    # 取消 → そのときの譲渡先に届く
+    t2 = services.place_invite_order(u, perf, make_coupon(perf).id, [make_seats(perf, rows="Z")[0].id], key(), "団員 一郎").tickets.get()
+    services.transfer(u, [t2.id], "d@example.org", "Dさん", key())
+    services.cancel_free_ticket(u, t2.id)
+    assert any("使えなくなりました" in m.subject for m in _mails_to("d@example.org"))
+
+
+@pytest.mark.django_db(transaction=True)
+def test_same_address_rename_does_not_send_invalidation():
+    perf, u, ts = _setup(1)
+    services.transfer(u, [ts[0].id], "a@example.org", "A", key())
+    mail.outbox.clear()
+    services.transfer(u, [ts[0].id], "a@example.org", "A様", key())
+    assert not any("使えなくなりました" in m.subject for m in mail.outbox)
+    assert len(mail.outbox) == 1  # 新しい QR の譲渡メールだけ
+
+
+@pytest.mark.django_db(transaction=True)
+def test_check_link_reports_status_without_login():
+    import json as _json
+    from django.test import Client
+    perf, u, ts = _setup(2)
+    t = ts[0]
+    mail.outbox.clear()
+    services.transfer(u, [t.id], "a@example.org", "A", key())
+    body = _mails_to("a@example.org")[0].body
+    assert f"/check/#k={t.qr_token}" in body
+    c = Client()
+    assert c.get("/check/").status_code == 200
+
+    def check(tok):
+        return c.post("/check/", _json.dumps({"k": tok}), content_type="application/json").json()
+    assert check(t.qr_token)["status"] == "valid"
+    old = t.qr_token
+    services.transfer(u, [t.id], "b@example.org", "B", key())
+    r = check(old)
+    assert r["status"] == "retired" and r["from"] == "団員 一郎"
+    t.refresh_from_db()
+    assert check(t.qr_token)["status"] == "valid"
+    services.check_in(_staff(), qr_token=t.qr_token)
+    assert check(t.qr_token)["status"] == "used"
+    services.cancel_free_ticket(u, ts[1].id)
+    assert check(ts[1].qr_token)["status"] == "cancelled"
+    assert check("nope")["status"] == "unknown"
+    assert "b@example.org" not in _json.dumps(check(old), ensure_ascii=False)

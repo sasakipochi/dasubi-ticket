@@ -3,7 +3,7 @@
 {% block content %}
 <h1>譲渡を取りやめる</h1>
 <div class="card"><p><strong>{{ t.seat.label }}</strong><br>いまの譲渡先: {{ t.recipient_name|default:"" }} {{ t.recipient_email }}</p></div>
-<p class="error">取りやめると QR コードを作り直します。この方にお送りしたメールの QR では入場できなくなります（この方へのお知らせは送りません）。</p>
+<p class="error">取りやめると QR コードを作り直します。この方にお送りしたメールの QR では入場できなくなります。<strong>この方には、チケットが使えなくなったことをメールでお知らせします。</strong></p>
 <form method="post">{% csrf_token %}<div class="btn-row"><button class="btn primary block">取りやめて自分用に戻す</button></div></form>
 <p><a href="/my/">やめる</a></p>
 {% endblock %}

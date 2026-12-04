@@ -460,3 +460,38 @@ def stripe_webhook(request):
         return HttpResponse(status=400)
     payments.handle_event(event)
     return HttpResponse("ok")
+
+
+def check_ticket(request):
+    """譲渡されたチケットが使えるかを、受け取った人がログインなしで確かめる。
+
+    リンクは /check/#k=<QR のトークン>。トークンは URL の # 以降にあるのでサーバー・ログ・Referer に残らない。
+    ページの JavaScript が POST で送り、席と「有効／入場済み／使えない」だけを返す。
+    """
+    if request.method != "POST":
+        return render(request, "tickets/check.html", {})
+    import json
+
+    from .models import RetiredCode
+    if not ratelimit.hit("check_ip", ratelimit.client_ip(request)):
+        return JsonResponse({"status": "limited"}, status=429)
+    try:
+        token = json.loads(request.body).get("k", "")
+    except ValueError:
+        token = ""
+    t = Ticket.objects.select_related("seat", "order__performance").filter(qr_token=token).first() if token else None
+    if t is None and token:
+        rc = RetiredCode.objects.select_related("ticket__seat", "ticket__order__performance").filter(qr_token=token).first()
+        if rc:
+            return JsonResponse(_check_info(rc.ticket, "retired"))
+    if t is None or t.status == Ticket.STATUS_HELD:
+        return JsonResponse({"status": "unknown"})
+    status = {Ticket.STATUS_VALID: "valid", Ticket.STATUS_USED: "used", Ticket.STATUS_CANCELLED: "cancelled"}[t.status]
+    return JsonResponse(_check_info(t, status))
+
+
+def _check_info(t, status):
+    from .render import date_label, time_label
+    perf = t.order.performance
+    return {"status": status, "seat": t.seat.label, "title": perf.title,
+            "when": f"{date_label(perf.starts_at)} {time_label(perf.starts_at)} 開演", "from": t.order.buyer_name}

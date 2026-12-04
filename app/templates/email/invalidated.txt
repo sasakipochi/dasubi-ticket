@@ -1,0 +1,18 @@
+{% load tickets_extras %}{% if recipient_name %}{{ recipient_name }} 様{% else %}ご招待の皆さま{% endif %}
+
+{{ order.buyer_name }} 様からお送りしたチケットが、使えなくなりました。
+{% if reason == "cancelled" %}（チケットが取消されました）{% else %}（{{ order.buyer_name }} 様が、この席の譲渡を変更または取りやめました）{% endif %}
+
+■ 使えなくなったチケット
+{{ perf.title }}
+{{ perf.starts_at|jdate }} {{ perf.starts_at|jtime }} 開演
+{{ perf.venue }}
+{{ t.seat.label }}
+
+前にお送りしたメールの QR コード・受付用番号では入場できません。
+お心当たりのない場合や、ご不明な点は、{{ order.buyer_name }} 様にご確認ください。
+
+--
+このメールに返信すると、問合せ窓口に届きます。
+お問い合わせ: {{ contact_email }}
+オーケストラ・ダスビダーニャ チケット係

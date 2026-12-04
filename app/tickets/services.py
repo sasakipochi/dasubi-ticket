@@ -175,6 +175,22 @@ def _reissue(t):
     t.code_version += 1
 
 
+def _notify_invalidated(t, email, name, reason, version):
+    """前の譲渡先に「お送りしたチケットは使えなくなりました」と知らせる (譲渡の悪用・行き違いへの対策)。
+
+    新しい譲渡先は書かない。送り主に確認してもらうよう案内する。同じコードの版について1通だけ。
+    """
+    if not email:
+        return
+    order = t.order
+    mailer.enqueue(
+        f"invalidated:{t.id}:{version}", "invalidated", email,
+        f"【ご注意】お送りしたチケットは使えなくなりました（{order.performance.title}）",
+        "invalidated", {"order": order, "perf": order.performance, "t": t, "recipient_name": name, "reason": reason},
+        ticket=t,
+    )
+
+
 def transfer(user, ticket_ids, email, name, request_key):
     """選んだ席をこのメールアドレスの方に譲る。すでに別の人に譲っていた席はコードを作り直す。"""
     email = normalize_email(email)
@@ -190,9 +206,11 @@ def transfer(user, ticket_ids, email, name, request_key):
                 done.append(t)  # 変更なし (再試行)
                 continue
             changed = bool(t.recipient_email)
-            old = t.recipient_email
+            old, old_name, old_version = t.recipient_email, t.recipient_name, t.code_version
             if changed:
                 _reissue(t)  # 前の譲渡先に送ったコードを無効にする
+                if old != email:
+                    _notify_invalidated(t, old, old_name, "changed", old_version)
             t.recipient_email = email
             t.recipient_name = name
             t.transferred_at = timezone.now()
@@ -220,8 +238,9 @@ def revoke_transfer(user, ticket_id):
         t = _lock_own_ticket(user, ticket_id)
         if t.status != Ticket.STATUS_VALID or not t.recipient_email:
             raise OrderError("この席は取りやめできません。")
-        old = t.recipient_email
+        old, old_name, old_version = t.recipient_email, t.recipient_name, t.code_version
         _reissue(t)
+        _notify_invalidated(t, old, old_name, "revoked", old_version)
         t.recipient_email = ""
         t.recipient_name = ""
         t.transferred_at = None
@@ -276,6 +295,7 @@ def cancel_free_ticket(user, ticket_id):
         t.cancelled_at = timezone.now()
         t.save(update_fields=["status", "cancelled_at"])
         TicketEvent.objects.create(ticket=t, kind="cancelled", actor=user, detail={"by": "owner"})
+        _notify_invalidated(t, t.recipient_email, t.recipient_name, "cancelled", t.code_version)
     return t
 
 
@@ -288,6 +308,7 @@ def admin_cancel(staff, ticket, reason):
         t.cancelled_at = timezone.now()
         t.save(update_fields=["status", "cancelled_at"])
         TicketEvent.objects.create(ticket=t, kind="cancelled", actor=staff, detail={"by": "admin", "reason": reason})
+        _notify_invalidated(t, t.recipient_email, t.recipient_name, "cancelled", t.code_version)
     return t
 
 
