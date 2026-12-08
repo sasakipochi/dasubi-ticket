@@ -206,7 +206,7 @@ RATE_LIMITS = {
     "login_ip": (30, 3600),  # 送信元 IP ごと
     "coupon_ip": (20, 3600),
     "coupon_user": (20, 3600),
-    "transfer_user": (100, 3600),
+    "transfer_user": (300, 3600),
     "resend_ticket": (5, 3600),  # チケットごと
     "self_mail_user": (10, 3600),
     "check_ip": (60, 3600),  # チケットが有効か確かめる
